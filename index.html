@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>地球殖民局：生物安置終端</title>
+<title>地球殖民局：怪物安置部</title>
+<link rel="icon" type="image/x-icon" href="favicon.png"/>
 <style>
 :root{--bg:#edf1fb;--pan:#ffffff;--line:#c7d2ee;--ink:#141a3c;--sub:#5a6590;--cy:#008fa0;--mg:#e0129f;--am:#b87800;--ok:#0b9a60;--bad:#d6284a}
 *{box-sizing:border-box}
@@ -106,8 +107,8 @@ header{position:sticky;top:0;z-index:4;background:var(--bg)}
 <body>
 <div id="note">⚠ 衛星連線失敗，目前使用模擬氣象資料（請在 http/https 下開啟且可連網）。</div>
 <div id="home">
-  <div><h1>地球殖民局</h1><div class="sub2">生物安置終端</div></div>
-  <p class="brief">我們已佔領地球。各星球的生物樣本正陸續送達，你的工作，是替每一隻找到最適合牠的地球城市。</p>
+  <div><h1>地球殖民局</h1><div class="sub2">怪物安置部</div></div>
+  <p class="brief">我們已佔領地球！星艦怪物倉的怪物正陸續送達，你的工作，是替每一隻怪物找到最適合牠的地球城市。</p>
   <div class="band" id="band" aria-hidden="true"></div>
   <div class="btns"><button id="startBtn">開始任務</button><button id="clearBtn">清除遊戲紀錄</button><div id="homeMsg" role="status"></div></div>
   <div class="how">
@@ -119,10 +120,10 @@ header{position:sticky;top:0;z-index:4;background:var(--bg)}
 </div>
 <div id="game" hidden>
 <header>
-  <h1>地球殖民局 // 生物安置終端</h1>
+  <h1>地球殖民局 // 怪物安置部</h1>
   <div class="hr"><div class="stat">個體 <b id="rd">1</b>/5　累計得分 <b id="tot">0</b>　已翻牌 <b id="fl">0</b></div><button id="homeBtn" aria-label="回到首頁">⌂ 首頁</button><button id="cbtn" aria-label="通訊">📡 通訊<span id="cbadge"></span></button></div>
 </header>
-<div class="story">我們已佔領地球。任務：把各星球帶來的生物樣本，安置到最適合牠們的地球城市。你可以直接下令，或消耗偵測次數翻開氣象牌。</div>
+<div class="story">我們已佔領地球。任務：把星艦怪物倉的怪物，安置到最適合牠們的地球城市。你可以直接下令，或消耗偵測次數翻開氣象牌。</div>
 <main>
   <aside class="card">
     <img id="plantImg" alt="生物樣本">
