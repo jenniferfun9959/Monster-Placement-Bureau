@@ -67,7 +67,6 @@ header{position:sticky;top:0;z-index:4;background:var(--bg)}
 #comm.on{display:flex}
 #cbox{background:var(--pan);border:1px solid var(--cy);width:100%;max-width:480px;height:min(560px,86vh);display:flex;flex-direction:column}
 .chead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--cy)}
-#cx{padding:4px 12px;font-size:.85rem}
 #clog{flex:1;overflow:auto;padding:12px 14px}
 #copts{padding:12px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;min-height:62px}
 #copts button{width:100%;text-align:left}
@@ -113,7 +112,7 @@ main>aside,main>section{min-width:0}
 html,body{overflow-x:clip}
 #mapwrap{max-width:100%;overscroll-behavior-x:contain}
 @media(max-width:560px){
- header{flex-wrap:nowrap}h1{display:none}.hr{flex-wrap:nowrap;gap:8px;margin-left:auto}
+ header{flex-wrap:nowrap}header h1{display:none}.hr{flex-wrap:nowrap;gap:8px;margin-left:auto}
  header .stat{font-size:.72rem;line-height:1.25;text-align:right}.sp{width:.4em}
  #mapwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--cy);box-shadow:0 0 14px rgba(0,143,160,.2)}
  #map{width:1200px;max-width:none;border:0;box-shadow:none}
@@ -124,12 +123,14 @@ html,body{overflow-x:clip}
 #dbgbox{background:var(--pan);border:2px solid var(--am);padding:18px;max-width:420px;width:100%;max-height:90vh;overflow:auto}
 #dbgbox h3{margin:0 0 4px;font-size:1rem;color:var(--am)}#dbgbox .it{padding:6px 0;border-top:1px solid var(--line);font-size:.92rem}#dbgbox small{color:var(--sub)}
 #dbgTap{cursor:default;user-select:none}
+.logo img{display:block;width:min(560px,86vw);height:auto;margin:0 auto}
+.ver{opacity:.55}
 </style>
 </head>
 <body>
 <div id="note">⚠ 衛星連線失敗，目前使用模擬氣象資料（請在 http/https 下開啟且可連網）。</div>
 <div id="home">
-  <div><h1>地球殖民局</h1><div class="sub2">怪物安置部</div></div>
+  <h1 class="logo"><img src="logo.png" width="1675" height="576" alt="地球殖民局 怪物安置部" onerror="this.outerHTML='地球殖民局　怪物安置部'"></h1>
   <p class="brief">我們已佔領地球！星艦怪物倉的怪物正陸續送達，你的工作，是替每一隻怪物找到最適合牠的地球城市。</p>
   <div class="band" id="band" aria-hidden="true"></div>
   <div class="btns"><button id="startBtn">開始任務</button><button id="clearBtn">清除遊戲紀錄</button><div id="homeMsg" role="status"></div></div>
@@ -138,7 +139,7 @@ html,body{overflow-x:clip}
     <div><b>🃏 選城市、翻牌</b>點地圖上的城市就能安置，也可以翻開氣象牌偵測，翻幾張都會被記錄。</div>
     <div><b>🏅 看滿意度</b>每隻 0 到 100 分，5 隻的總分越高，稱號越高。</div>
   </div>
-  <footer class="foot">Created by Cheng-Fang, Hsieh | <a href="privacy.html" target="_blank" rel="noopener">隱私權政策</a></footer>
+  <footer class="foot">Created by Cheng-Fang, Hsieh | <a href="privacy.html" target="_blank" rel="noopener">隱私權政策</a> <span class="ver">| v1.0.0</span></footer>
 </div>
 <div id="game" hidden>
 <header>
@@ -159,7 +160,7 @@ html,body{overflow-x:clip}
   </section>
 </main>
 </div>
-<div id="comm"><div id="cbox" role="dialog" aria-label="通訊"><div class="chead"><b><span id="dbgTap">📡</span> 通訊頻道：長官</b><button id="cx">關閉</button></div><div id="clog"></div><div id="copts"></div></div></div>
+<div id="comm"><div id="cbox" role="dialog" aria-label="通訊"><div class="chead"><b><span id="dbgTap">📡</span> 通訊頻道：長官</b></div><div id="clog"></div><div id="copts"></div></div></div>
 <div id="toast" role="status"></div>
 <div id="dbg"><div id="dbgbox"></div></div>
 <div id="ov"><div id="box"></div></div>
@@ -281,7 +282,6 @@ function saveRank(r){rec=r;if(r==='top')topEver=true;try{localStorage.setItem('a
 function markTw(){twSeen=true;try{localStorage.setItem('alienColonyTw','1')}catch(e){}}
 let queue=[],pumping=false,pendingAfter=false,tt;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const canClose=()=>!pendingAfter&&!queue.some(t=>t.after);
 function upd(){const b=$('cbadge');b.textContent=queue.length;b.style.display=queue.length?'block':'none'}
 function toast(){$('cbtn').classList.add('new');const t=$('toast');t.textContent='📡 收到來自長官的訊號，點此查看';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4500)}
 function addThread(key,o={}){
@@ -315,14 +315,12 @@ async function pump(){
   endBtn('結束通訊',closeComm);pumping=false;
 }
 function openComm(){
-  $('toast').classList.remove('on');$('cbtn').classList.remove('new');$('comm').classList.add('on');$('cx').style.display=canClose()?'':'none';
+  $('toast').classList.remove('on');$('cbtn').classList.remove('new');$('comm').classList.add('on');
   if(!$('clog').children.length&&!queue.length)$('clog').innerHTML='<p class="hint">目前沒有訊息。</p>';
   if(!pumping&&queue.length)pump();else if(!pumping&&!pendingAfter&&!$('copts').children.length)endBtn('結束通訊',closeComm);
 }
 function closeComm(){$('comm').classList.remove('on')}
-$('cbtn').onclick=openComm;$('toast').onclick=openComm;$('cx').onclick=()=>{if(canClose())closeComm()};
-$('comm').onclick=e=>{if(e.target.id==='comm'&&canClose())closeComm()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('comm').classList.contains('on')&&canClose())closeComm()});
+$('cbtn').onclick=openComm;$('toast').onclick=openComm;
 function send(){
   if(topEver&&!twSeen&&CITIES[sel][0]==='台北'){addThread('tw',{after:()=>{markTw();doSend()}});openComm();return}
   doSend();
