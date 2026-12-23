@@ -125,6 +125,16 @@ html,body{overflow-x:clip}
 #dbgTap{cursor:default;user-select:none}
 .logo img{display:block;width:min(560px,86vw);height:auto;margin:0 auto}
 .ver{opacity:.55}
+#cg{position:fixed;inset:0;z-index:10;background:#0b0f24;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:56px 12px 20px;overflow:auto}
+#cg.on{display:flex}
+#cgStage{width:min(100%,960px,110vh);display:flex;flex-direction:column;align-items:center;gap:16px;margin:auto 0}
+#cgStage.in{animation:cgin .6s ease}
+#cgImg{width:100%;aspect-ratio:16/9;object-fit:contain;display:block}
+#cgText{margin:0;min-height:3.4em;font-size:1.1rem;text-align:center}
+#cgSkip{position:absolute;top:12px;right:12px;padding:5px 12px;font-size:.85rem;background:transparent;border-color:rgba(255,255,255,.4);color:#fff}
+#cgNext{min-width:160px;background:var(--mg);color:#fff}
+@keyframes cgin{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#cgStage.in{animation:none}}
 </style>
 </head>
 <body>
@@ -164,6 +174,7 @@ html,body{overflow-x:clip}
 <div id="toast" role="status"></div>
 <div id="dbg"><div id="dbgbox"></div></div>
 <div id="ov"><div id="box"></div></div>
+<div id="cg" role="dialog" aria-modal="true" aria-label="劇情"><button id="cgSkip">跳過</button><div id="cgStage"><img id="cgImg" alt=""><p id="cgText" aria-live="polite"></p><button id="cgNext">繼續</button></div></div>
 
 <script>
 const DEBUG_CHEAT=true; // 上線前改成 false 即可關閉作弊模式
@@ -331,11 +342,37 @@ function homeUI(){$('startBtn').textContent=rec===null?'開始任務':'再次出
 function sizePlant(){const im=$('plantImg'),pl=$('prefs');if(!im||!pl)return;if(window.innerWidth>820){im.style.width=im.style.height='';return}const h=pl.offsetHeight;if(h>0){im.style.width=im.style.height=h+'px'}}
 window.addEventListener('resize',sizePlant);
 function centerMap(){const w=$('mapwrap');if(w.scrollWidth>w.clientWidth)w.scrollLeft=Math.max(0,w.scrollWidth*(100/360)-w.clientWidth/2)}
-$('startBtn').onclick=()=>{$('home').hidden=true;$('game').hidden=false;centerMap();newGame()};
+// ===== 開場 CG =====
+const CG_OPENING=[
+  ['cg/cg1-1.png','外星人入侵了地球。'],
+  ['cg/cg1-2.png','儘管勇者費盡力氣，依舊無法阻止這一切。'],
+  ['cg/cg1-3.png','勇者落入外星人手中，但外星人卻發現他行跡各地，對地球環境瞭若指掌。'],
+  ['cg/cg1-4.png','外星人決定利用勇者的知識，讓他到怪物安置部工作。']
+];
+let cgSeen=false;try{cgSeen=localStorage.getItem('alienColonyCg')==='1'}catch(e){}
+function playCG(list,done){
+  let i=0;
+  list.forEach(c=>{new Image().src=c[0]});
+  const show=()=>{
+    const st=$('cgStage'),im=$('cgImg');
+    im.style.visibility='';im.onerror=()=>{im.style.visibility='hidden'};
+    im.src=list[i][0];$('cgText').textContent=list[i][1];
+    st.classList.remove('in');void st.offsetWidth;st.classList.add('in');
+  };
+  const end=()=>{$('cg').classList.remove('on');document.body.style.overflow='';done()};
+  $('cgNext').onclick=()=>{++i<list.length?show():end()};
+  $('cgSkip').onclick=end;
+  $('cg').classList.add('on');document.body.style.overflow='hidden';show();$('cgNext').focus();
+}
+function enterGame(){$('home').hidden=true;$('game').hidden=false;centerMap();newGame()}
+$('startBtn').onclick=()=>{
+  if(cgSeen||rec!==null){enterGame();return}
+  playCG(CG_OPENING,()=>{cgSeen=true;try{localStorage.setItem('alienColonyCg','1')}catch(e){}enterGame()});
+};
 $('clearBtn').onclick=()=>{
   $('box').innerHTML='<p>確定要清除遊戲紀錄嗎？清除後再開始任務，會像第一次進入遊戲一樣。</p><div style="display:flex;gap:10px;justify-content:flex-end"><button id="cNo">取消</button><button id="cYes">確定清除</button></div>';
   $('ov').classList.add('on');$('cNo').onclick=()=>$('ov').classList.remove('on');
-  $('cYes').onclick=()=>{rec=null;topEver=false;twSeen=false;try{['alienColonyRank','alienColonyTop','alienColonyTw'].forEach(k=>localStorage.removeItem(k))}catch(e){}$('ov').classList.remove('on');homeUI();
+  $('cYes').onclick=()=>{rec=null;topEver=false;twSeen=false;cgSeen=false;try{['alienColonyRank','alienColonyTop','alienColonyTw','alienColonyCg'].forEach(k=>localStorage.removeItem(k))}catch(e){}$('ov').classList.remove('on');homeUI();
     $('homeMsg').textContent='遊戲紀錄已清除';setTimeout(()=>$('homeMsg').textContent='',3000)};
 };
 let dbgN=0,dbgT=0;
