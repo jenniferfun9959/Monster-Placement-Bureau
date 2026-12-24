@@ -99,7 +99,7 @@ header{position:sticky;top:0;z-index:4;background:var(--bg)}
 .track{display:flex;width:max-content;animation:roll 18s linear infinite}.track .mon{margin-right:14px;flex:none}
 @keyframes roll{to{transform:translateX(-25%)}}
 .foot{font-size:.78rem;color:var(--sub);margin-top:8px}.foot a{color:var(--sub)}.foot a:hover{color:var(--cy)}
-#homeBtn{padding:6px 14px;font-size:.9rem;background:transparent}
+#homeBtn{padding:6px 14px;font-size:.9rem}
 @media(prefers-reduced-motion:reduce){.band::after,.track{animation:none}}
 .city,.city:focus,.city:focus-visible{outline:none;-webkit-tap-highlight-color:transparent}
 .city text,.city .ring{display:none}
@@ -211,7 +211,7 @@ async function loadWeather(){
     WX=CITIES.map(c=>{const t=Math.round(30-.6*Math.abs(c[1])+R(-6,6)),rain=Math.random()<.3,cl=Math.round(R(0,100));return{t,h:Math.round(R(25,95)),code:t<0?73:rain?61:cl<30?0:cl<70?2:3,p:rain?+R(.2,4).toFixed(1):0,c:cl,w:Math.round(R(3,30))}});
   }
 }
-let round=0,total=0,plant=null,sel=null,usedImg=new Set(),history=[],flips=0,flipsRound=0,opened={};
+let round=0,total=0,plant=null,sel=null,usedImg=new Set(),history=[],flips=0,opened={};
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 function makePlant(){
   const s=WX[ri(0,CITIES.length-1)];let n;do{n=ri(1,IMG_COUNT)}while(usedImg.has(n)&&usedImg.size<IMG_COUNT);usedImg.add(n);
@@ -242,19 +242,19 @@ function renderInfo(){
     if(!o.has(m.k))return`<button class="m down" data-k="${m.k}"><small>${m.name}</small><b>? 翻牌</b></button>`;
     const v=m.k==='cat'?CATS[cat(w.code)]:w[m.k].toFixed(m.d)+' '+m.unit;
     return`<div class="m up ${status(plant,w,m.k)}"><small>${m.name}</small><b>${v}</b></div>`}).join('');
-  $('info').innerHTML=`<b class="mono" style="font-size:1.1rem;color:var(--mg)">${CITIES[sel][0]}</b> <span class="stat">已翻 ${o.size}/6　本隻共翻 ${flipsRound}</span>
+  $('info').innerHTML=`<b class="mono" style="font-size:1.1rem;color:var(--mg)">${CITIES[sel][0]}</b> <span class="stat">已翻 ${o.size}/6　本局共翻 ${flips}</span>
    <div class="grid6">${cards}</div>
    <p class="hint">翻開後的顏色：綠＝理想，黃＝可忍受，紅＝不適應。</p>
    <button id="send">安置到${CITIES[sel][0]}</button>`;
   document.querySelectorAll('.m.down').forEach(b=>b.onclick=()=>flip(b.dataset.k));
   $('send').onclick=send;
 }
-function flip(k){(opened[sel]=opened[sel]||new Set()).add(k);flips++;flipsRound++;$('fl').textContent=flips;paint();renderInfo();if(flips%10===0)addThread('flip')}
+function flip(k){(opened[sel]=opened[sel]||new Set()).add(k);flips++;$('fl').textContent=flips;paint();renderInfo();if(flips%10===0)addThread('flip')}
 function verdict(s){return s>=90?['😍','極度適應，已開始繁殖']:s>=70?['😊','適應良好']:s>=50?['😐','勉強存活']:s>=25?['😣','狀態惡化中']:['☠️','樣本失效']}
 function doSend(){
   const w=WX[sel],r=scoreCity(plant,w);let best=0,bi=0;WX.forEach((x,i)=>{const s=scoreCity(plant,x).total;if(s>best){best=s;bi=i}});
-  total+=r.total;history.push({s:r.total,f:flipsRound});$('tot').textContent=total;const[em,tx]=verdict(r.total);
-  $('box').innerHTML=`<div style="text-align:center"><div class="big">${em} ${r.total}</div><p>${tx}<br><span class="stat">安置地點：${CITIES[sel][0]}　本隻翻牌：${flipsRound} 張</span></p></div>
+  total+=r.total;history.push({s:r.total});$('tot').textContent=total;const[em,tx]=verdict(r.total);
+  $('box').innerHTML=`<div style="text-align:center"><div class="big">${em} ${r.total}</div><p>${tx}<br><span class="stat">安置地點：${CITIES[sel][0]}</span></p></div>
   <table><tr><th>項目</th><th>分數</th><th></th></tr>${r.rows.map(x=>`<tr><td>${x.name} <span class="w">${'★'.repeat(x.wt)}</span></td><td>${Math.round(x.s)}</td><td><div class="bar"><i style="width:${x.s}%"></i></div></td></tr>`).join('')}</table>
   <p class="stat">最佳安置地為 <b style="color:var(--am)">${CITIES[bi][0]}</b>（${best} 分）${bi===sel?'，你選中了！':''}</p><button id="nx">${round+1<ROUNDS?'下一個樣本':'查看任務報告'}</button>`;
   $('ov').classList.add('on');$('nx').onclick=()=>{$('ov').classList.remove('on');round++;round<ROUNDS?startRound():finish()};
@@ -262,13 +262,13 @@ function doSend(){
 function finish(){
   finished=true;const p=total/(ROUNDS*100);saveRank(p>=.9?'top':p>=.75?'sr':p>=.55?'jr':'fail');const rank=p>=.9?'🏆 殖民局最高指揮官':p>=.75?'🛸 資深安置官':p>=.55?'👽 見習安置官':'🥀 需重新受訓';
   $('box').innerHTML=`<div style="text-align:center"><div class="big">${total}<small style="font-size:1.1rem"> / ${ROUNDS*100}</small></div><p style="font-size:1.15rem">${rank}</p>
-  <p class="stat">總翻牌數 <b>${flips}</b> 張（平均每隻 ${(flips/ROUNDS).toFixed(1)} 張）</p></div>
-  <table><tr><th>樣本</th><th>得分</th><th>翻牌</th></tr>${history.map((h,i)=>`<tr><td>#${i+1}</td><td>${h.s}</td><td>${h.f}</td></tr>`).join('')}</table>
+  <p class="stat">總翻牌數 <b>${flips}</b> 張</p></div>
+  <table><tr><th>樣本</th><th>得分</th></tr>${history.map((h,i)=>`<tr><td>#${i+1}</td><td>${h.s}</td></tr>`).join('')}</table>
   <div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="again">重新開始任務</button><button id="toHome">回首頁</button></div>`;
   $('ov').classList.add('on');$('again').onclick=()=>{$('ov').classList.remove('on');newGame()};$('toHome').onclick=()=>{$('ov').classList.remove('on');goHome()};
 }
-function startRound(){plant=makePlant();sel=null;opened={};flipsRound=0;$('rd').textContent=round+1;showPlant();paint();renderInfo()}
-async function newGame(){const id=++gid;finished=false;round=0;total=0;flips=0;history=[];usedImg=new Set();$('tot').textContent=0;$('fl').textContent=0;$('info').innerHTML='<p>連線衛星，讀取全球氣象中…</p>';await loadWeather();if(id!==gid)return;startRound();if(rec===null)addThread('first');else if(rec==='top')addThread('top');else if(rec==='fail')addThread('low');else addThread('mid')}
+function startRound(){plant=makePlant();sel=null;$('rd').textContent=round+1;showPlant();paint();renderInfo()}
+async function newGame(){const id=++gid;finished=false;round=0;total=0;flips=0;opened={};history=[];usedImg=new Set();$('tot').textContent=0;$('fl').textContent=0;$('info').innerHTML='<p>連線衛星，讀取全球氣象中…</p>';await loadWeather();if(id!==gid)return;startRound();if(rec===null)addThread('first');else if(rec==='top')addThread('top');else if(rec==='fail')addThread('low');else addThread('mid')}
 // ===== 通訊系統 =====
 let gid=0,sess=0,finished=false;
 const WHO={boss:'長官',voice:'不知名聲音',me:'你'};
