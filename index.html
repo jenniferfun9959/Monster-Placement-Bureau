@@ -380,7 +380,7 @@ async function pump(){
   pumping=true;
   while(queue.length){
     const th=queue[0],my=sess;await runThread(th);if(my!==sess)return;queue.shift();upd();
-    if(th.after){pendingAfter=true;endBtn(th.early?'返回任務':'繼續',()=>{pendingAfter=false;closeComm();th.after(th.early)});pumping=false;return}
+    if(th.after){pendingAfter=true;endBtn(th.early?'返回任務':'繼續',()=>{pendingAfter=false;$('copts').innerHTML='';closeComm();th.after(th.early)});pumping=false;return}
     if(queue.length){await wait(600);if(my!==sess)return}
   }
   endBtn('結束通訊',closeComm);pumping=false;
@@ -440,9 +440,9 @@ function playCG(list,{buttons,skip=false,lock=false}){
 // ===== 台北事件後續 CG =====
 const CG_TRUTH=[
   ['cg/cg2-1.png','工作結束後，抱持疑惑的勇者偷偷潛入怪物倉，而出現在他眼前的畫面令他震驚不已。'],
-  ['cg/cg2-1.png','原來，所有的怪物都是由人類變成的。外星人擄獲人類，改造成怪物，再安置回到地球，持續擴張佔領整個陸地。'],
-  ['cg/cg2-2.png','這時，勇者的行動被發現了！勇者在星艦中逃竄，最後被逼到死角。'],
-  ['cg/cg2-2.png','這裡只有兩條路，一個是畫著「時間」符號的艙門，一個是畫著「輻射」符號的艙門，勇者該往哪裡躲藏？']
+  ['cg/cg2-2.png','原來，所有的怪物都是由人類變成的。外星人擄獲人類，改造成怪物，再安置回到地球，持續擴張佔領整個陸地。'],
+  ['cg/cg2-3.png','這時，勇者的行動被發現了！勇者在星艦中逃竄，最後被逼到死角。'],
+  ['cg/cg2-3.png','這裡只有兩條路，一個是畫著「時間」符號的艙門，一個是畫著「輻射」符號的艙門，勇者該往哪裡躲藏？']
 ];
 const TREASURE_URL='https://jenniferfun9959.github.io/alientreasures/index.html';
 let cg2Pending=false;try{cg2Pending=localStorage.getItem('alienColonyCg2')==='1'}catch(e){}
