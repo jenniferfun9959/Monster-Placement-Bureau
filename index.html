@@ -54,6 +54,27 @@ button:focus-visible,.city:focus-visible,.m:focus-visible{outline:2px solid var(
 #ov{position:fixed;inset:0;background:rgba(20,26,60,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
 #ov.on{display:flex}
 #box{background:var(--pan);border:1px solid var(--cy);box-shadow:0 0 28px rgba(0,143,160,.3);padding:22px;max-width:500px;width:100%;max-height:92vh;overflow:auto}
+/* 任務認證卡 */
+body:has(#ov.on #cert) #toast{display:none}
+#box:has(#cert){background:none;border:0;box-shadow:none;padding:0;max-width:370px;max-height:96vh}
+#cert{--rk:var(--cy);position:relative;background:var(--pan) repeating-linear-gradient(0deg,rgba(0,143,160,.045) 0 1px,transparent 1px 4px);border:2px solid var(--rk);outline:1px solid var(--rk);outline-offset:-7px;padding:16px 16px 14px;text-align:center}
+#cert.top{--rk:#b8860b}#cert.sr{--rk:var(--mg)}#cert.fail{--rk:#6b7089}
+.chd{color:var(--rk);font:700 .78rem/1.6 ui-monospace,Consolas,monospace;letter-spacing:.14em;padding-bottom:6px;border-bottom:1px solid var(--rk)}
+.cico{font-size:3.6rem;line-height:1.3;margin-top:8px}
+.crank{font-size:1.3rem;font-weight:700;color:var(--rk);letter-spacing:.08em}
+#cert .big{color:var(--rk);font-size:3.6rem;margin:6px 0 0}#cert .big small{font-size:1.1rem}
+.stamp{position:absolute;right:14px;top:62px;transform:rotate(-16deg);border:3px double var(--bad);border-radius:6px;padding:3px 8px;color:var(--bad);font-weight:700;font-size:.95rem;letter-spacing:.12em;opacity:.82;animation:stamp .35s .35s both}
+@keyframes stamp{from{opacity:0;transform:rotate(-16deg) scale(2)}}
+.cmons{list-style:none;margin:14px 0 10px;padding:10px 0;border-block:1px dashed var(--rk);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cmons li{display:flex;flex-direction:column;align-items:center;line-height:1.35}
+.cpic{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);font-size:1.5rem}
+.cpic img{width:100%;height:100%;object-fit:contain}
+.cmons small{color:var(--sub);font-size:.7rem;margin-top:3px}
+.cft{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--sub);font-size:.75rem}
+.cbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.cbtns button{box-shadow:0 0 0 100px var(--pan) inset}
+.cbtns button:hover{box-shadow:none}
+@media(prefers-reduced-motion:reduce){.stamp{animation:none}}
 .big{font-size:3rem;font-weight:700;line-height:1.1;color:var(--cy);text-shadow:none}
 table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
 td,th{padding:5px 4px;border-top:1px solid var(--line);text-align:left}th{color:var(--sub);font-weight:500}
@@ -281,22 +302,31 @@ function flip(k){(opened[sel]=opened[sel]||new Set()).add(k);flips++;$('fl').tex
 function verdict(s){return s>=90?['😍','極度適應，已開始繁殖']:s>=70?['😊','適應良好']:s>=50?['😐','勉強存活']:s>=25?['😣','狀態惡化中']:['☠️','樣本失效']}
 function doSend(){
   const w=WX[sel],r=scoreCity(plant,w);let best=0,bi=0;WX.forEach((x,i)=>{const s=scoreCity(plant,x).total;if(s>best){best=s;bi=i}});
-  total+=r.total;history.push({s:r.total});$('tot').textContent=total;const[em,tx]=verdict(r.total);
+  total+=r.total;history.push({s:r.total,img:plant.img});$('tot').textContent=total;const[em,tx]=verdict(r.total);
   $('box').innerHTML=`<div style="text-align:center"><div class="big">${em} ${r.total}</div><p>${tx}<br><span class="stat">安置地點：${CITIES[sel][0]}</span></p></div>
   <table><tr><th>項目</th><th>分數</th><th></th></tr>${r.rows.map(x=>`<tr><td>${x.name} <span class="w">${'★'.repeat(x.wt)}</span></td><td>${Math.round(x.s)}</td><td><div class="bar"><i style="width:${x.s}%"></i></div></td></tr>`).join('')}</table>
   <p class="stat">最佳安置地為 <b style="color:var(--am)">${CITIES[bi][0]}</b>（${best} 分）${bi===sel?'，你選中了！':''}</p><button id="nx">${round+1<ROUNDS?'下一個怪物':'查看任務報告'}</button>`;
   $('ov').classList.add('on');$('nx').onclick=()=>{$('ov').classList.remove('on');round++;round<ROUNDS?startRound():finish()};
 }
 function finish(){
-  finished=true;const p=total/(ROUNDS*100);saveRank(p>=.9?'top':p>=.75?'sr':p>=.55?'jr':'fail');const rank=p>=.9?'🏆 殖民局最高指揮官':p>=.75?'🛸 資深安置官':p>=.55?'👽 見習安置官':'🥀 需重新受訓';
-  $('box').innerHTML=`<div style="text-align:center"><div class="big">${total}<small style="font-size:1.1rem"> / ${ROUNDS*100}</small></div><p style="font-size:1.15rem">${rank}</p>
-  <p class="stat">總翻牌數 <b>${flips}</b> 張</p></div>
-  <table><tr><th>怪物</th><th>得分</th></tr>${history.map((h,i)=>`<tr><td>#${i+1}</td><td>${h.s}</td></tr>`).join('')}</table>
-  <div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="again">重新開始任務</button><button id="toHome">🏠 回首頁</button></div>`;
+  finished=true;const p=total/(ROUNDS*100),key=p>=.9?'top':p>=.75?'sr':p>=.55?'jr':'fail';saveRank(key);
+  const[icon,rank,stamp]={top:['🏆','殖民局最高指揮官','認證通過'],sr:['🛸','資深安置官','認證通過'],jr:['👽','見習安置官','准予留任'],fail:['🥀','需重新受訓','退回重訓']}[key];
+  const d=new Date(),date=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('.');
+  $('box').innerHTML=`<div id="cert" class="${key}">
+    <div class="chd">◉ 任務報告 // REPORT</div>
+    <div class="cico">${icon}</div>
+    <div class="crank">${rank}</div>
+    <div class="big">${total}<small> / ${ROUNDS*100}</small></div>
+    <div class="stat">總翻牌數 <b>${flips}</b> 張</div>
+    <div class="stamp">${stamp}</div>
+    <ol class="cmons">${history.map((h,i)=>`<li><span class="cpic"><img src="${IMG_DIR}${h.img}.png" alt="" onerror="this.replaceWith('👾')"></span><small>#${i+1}</small><b>${h.s}</b></li>`).join('')}</ol>
+    <div class="cft"><span>地球殖民局 // 怪物安置部</span><span>${date}</span></div>
+  </div>
+  <div class="cbtns"><button id="again">重新開始任務</button><button id="toHome">🏠 回首頁</button></div>`;
   $('ov').classList.add('on');$('again').onclick=()=>{$('ov').classList.remove('on');newGame()};$('toHome').onclick=()=>{$('ov').classList.remove('on');goHome()};
 }
 function startRound(){plant=makePlant();sel=null;$('rd').textContent=round+1;showPlant();paint();renderInfo();const bm=$('beam');bm.classList.remove('on');void bm.offsetWidth;bm.classList.add('on')}
-async function newGame(){const id=++gid;finished=false;round=0;total=0;flips=0;opened={};history=[];usedImg=new Set();$('tot').textContent=0;$('fl').textContent=0;$('info').innerHTML='<p>連線衛星，讀取全球氣象中…</p>';clearPlant();await loadWeather();if(id!==gid)return;startRound();if(rec===null)addThread('first');else if(rec==='top')addThread('top');else if(rec==='fail')addThread('low');else addThread('mid')}
+async function newGame(){window.scrollTo(0,0);const id=++gid;finished=false;round=0;total=0;flips=0;opened={};history=[];usedImg=new Set();$('tot').textContent=0;$('fl').textContent=0;$('info').innerHTML='<p>連線衛星，讀取全球氣象中…</p>';clearPlant();await loadWeather();if(id!==gid)return;startRound();if(rec===null)addThread('first');else if(rec==='top')addThread('top');else if(rec==='fail')addThread('low');else addThread('mid')}
 // ===== 通訊系統 =====
 let gid=0,sess=0,finished=false;
 const WHO={boss:'長官',voice:'不知名聲音',me:'你'};
@@ -333,6 +363,8 @@ function line(k,t){
   const d=document.createElement('div');d.className='b '+k;d.innerHTML=`<small>${WHO[k]}</small>`;
   d.appendChild(document.createTextNode(t));lg.appendChild(d);lg.scrollTop=lg.scrollHeight;
 }
+// 訊息區高度改變時（底部選項出現、重新打開視窗）維持在最新訊息
+new ResizeObserver(()=>{const lg=$('clog');lg.scrollTop=lg.scrollHeight}).observe($('clog'));
 function choose(opts){return new Promise(res=>{const o=$('copts');o.innerHTML='';opts.forEach(x=>{const b=document.createElement('button');b.textContent=x.t;b.onclick=()=>{o.innerHTML='';res(x)};o.appendChild(b)})})}
 function endBtn(label,fn){const o=$('copts');o.innerHTML='';const b=document.createElement('button');b.textContent=label;b.onclick=fn;o.appendChild(b)}
 async function runThread(th){
