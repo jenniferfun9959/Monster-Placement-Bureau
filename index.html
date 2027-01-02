@@ -180,11 +180,18 @@ html,body{overflow-x:clip}
 .m.fresh::after{content:'';position:absolute;inset:0;border-radius:inherit;background:#fff;box-shadow:0 0 16px 4px var(--cy);pointer-events:none;opacity:0;animation:flash .7s ease-out}
 @keyframes flash{0%,30%{opacity:.95}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.beam.on::after,.m.fresh::after{animation:none}}
+/* 背景音樂開關 */
+.stat .nw{white-space:nowrap}
+.bgmBtn{padding:6px 10px;font-size:.9rem;line-height:1.4}
+#home{position:relative;padding-top:60px}
+#bgmHome{position:absolute;top:12px;right:12px}
+@media(max-width:560px){.hlbl{display:none}.bgmBtn{padding:5px 8px}.hl{gap:8px}}
 </style>
 </head>
 <body>
 <div id="note">⚠ 衛星連線失敗，目前使用模擬氣象資料（請在 https 下開啟且可連網）。</div>
 <div id="home">
+  <button class="bgmBtn" id="bgmHome" type="button">🔊</button>
   <h1 class="logo"><img src="logo.png" width="1675" height="576" alt="地球殖民局 怪物安置部" onerror="this.outerHTML='地球殖民局　怪物安置部'"></h1>
   <p class="brief">我們已佔領地球！星艦怪物倉的怪物正陸續送達，你的工作，是替每一隻怪物找到最適合牠的地球城市。</p>
   <div class="band" id="band" aria-hidden="true"></div>
@@ -194,12 +201,12 @@ html,body{overflow-x:clip}
     <div><b>🃏 選城市、翻牌</b>點地圖上的城市就能安置，也可以翻開氣象牌偵測當前天氣，翻幾張都會被記錄。</div>
     <div><b>🏅 揭曉適應情況</b>每隻 0 到 100 分，5 隻的總分越高，稱號越高。</div>
   </div>
-  <footer class="foot">Created by Cheng-Fang, Hsieh | <a href="privacy.html" target="_blank" rel="noopener">隱私權政策</a> <span class="ver">| v1.0.0</span></footer>
+  <footer class="foot">Created by Cheng-Fang, Hsieh | <a href="privacy.html" target="_blank" rel="noopener">隱私權政策</a> <span class="ver">| v1.0.1</span></footer>
 </div>
 <div id="game" hidden>
 <header>
-  <div class="hl"><button id="homeBtn" aria-label="回到首頁">🏠 首頁</button><h1>地球殖民局 // 怪物安置部</h1></div>
-  <div class="hr"><div class="stat">怪物 <b id="rd">1</b>/5<i class="sp"></i>累計得分 <b id="tot">0</b><i class="sp"></i>已翻牌 <b id="fl">0</b></div><button id="cbtn" aria-label="通訊">📡 通訊<span id="cbadge"></span></button></div>
+  <div class="hl"><button id="homeBtn" aria-label="回到首頁">🏠<span class="hlbl"> 首頁</span></button><button class="bgmBtn" id="bgmGame" type="button">🔊</button><h1>地球殖民局 // 怪物安置部</h1></div>
+  <div class="hr"><div class="stat"><span class="nw">怪物 <b id="rd">1</b>/5</span><i class="sp"></i><span class="nw">累計得分 <b id="tot">0</b></span><i class="sp"></i><span class="nw">已翻牌 <b id="fl">0</b></span></div><button id="cbtn" aria-label="通訊">📡<span class="hlbl"> 通訊</span><span id="cbadge"></span></button></div>
 </header>
 <div class="story">把星艦怪物倉的怪物，安置到最適合牠們的地球城市。你可以直接決定安置在哪裡，或消耗偵測次數翻開氣象牌。</div>
 <main>
@@ -407,6 +414,33 @@ function homeUI(){$('startBtn').textContent=rec===null?'開始任務':'再次出
 function sizePlant(){const im=$('plantImg'),pl=$('prefs');if(!im||!pl)return;if(window.innerWidth>820){$('shot').style.width='';return}const h=pl.offsetHeight;if(h>0){$('shot').style.width=h+'px'}}
 window.addEventListener('resize',sizePlant);
 function centerMap(){const w=$('mapwrap');if(w.scrollWidth>w.clientWidth)w.scrollLeft=Math.max(0,w.scrollWidth*(100/360)-w.clientWidth/2)}
+// ===== 背景音樂 =====
+// bgm.mp3 前後各多墊 0.5 秒，實際循環 0.5～16.5 秒，接縫不受 MP3 空白影響
+const BGM_SRC='bgm.mp3',BGM_VOL=.5;
+let bgmOn=true,actx=null,bgmLoading=false,bgmStarted=false;try{bgmOn=localStorage.getItem('alienColonyBgm')!=='off'}catch(e){}
+function bgmUI(){document.querySelectorAll('.bgmBtn').forEach(b=>{b.textContent=bgmOn?'🔊':'🔇';const t=bgmOn?'關閉音樂':'開啟音樂';b.setAttribute('aria-label',t);b.title=t})}
+// 需在玩家操作（點擊、按鍵）當下呼叫，瀏覽器才允許出聲
+function bgmPlay(){
+  if(!bgmOn||document.hidden)return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!actx)actx=new AC();
+  if(actx.state!=='running')actx.resume().catch(()=>{});
+  if(bgmStarted||bgmLoading)return;
+  bgmLoading=true;
+  fetch(BGM_SRC).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+    .then(d=>new Promise((ok,no)=>actx.decodeAudioData(d,ok,no)))
+    .then(buf=>{const src=actx.createBufferSource(),g=actx.createGain();g.gain.value=BGM_VOL;
+      src.buffer=buf;src.loop=true;src.loopStart=.5;src.loopEnd=16.5;src.connect(g);g.connect(actx.destination);
+      src.start(0,.5);bgmStarted=true})
+    .catch(()=>{}).finally(()=>{bgmLoading=false});
+}
+document.querySelectorAll('.bgmBtn').forEach(b=>b.onclick=()=>{
+  bgmOn=!bgmOn;try{localStorage.setItem('alienColonyBgm',bgmOn?'on':'off')}catch(e){}
+  bgmUI();if(bgmOn)bgmPlay();else if(actx)actx.suspend();
+});
+['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(!(e.target.closest&&e.target.closest('.bgmBtn')))bgmPlay()},true));
+document.addEventListener('visibilitychange',()=>{if(!actx)return;if(document.hidden)actx.suspend();else if(bgmOn)actx.resume().catch(()=>{})});
+bgmUI();
 // ===== 開場 CG =====
 const CG_OPENING=[
   ['cg/cg1-1.png','外星人入侵了地球。'],
